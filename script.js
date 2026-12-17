@@ -1,18 +1,32 @@
 (function () {
   'use strict';
 
+  /* ================= ERROR DIKHANE KE LIYE (red box) ================= */
+  window.addEventListener('error', function (e) {
+    try {
+      var b = document.getElementById('otd-error');
+      if (!b) {
+        b = document.createElement('div');
+        b.id = 'otd-error';
+        b.style.cssText = 'position:fixed;left:0;right:0;bottom:0;z-index:99999;background:#d64545;color:#fff;padding:10px;font-size:13px;word-break:break-word';
+        document.body.appendChild(b);
+      }
+      b.textContent = 'Error: ' + e.message + ' (line ' + e.lineno + ')';
+    } catch (x) {}
+  });
+
   /* ================= SETTINGS ================= */
-  var KEY = 'otd_demo_data_v1';          // all demo records
-  var MYKEY = 'otd_my_patient_id';       // this phone's patient
-  var SESS = 'otd_admin_ok';             // demo admin session
-  var MIN_PER_PATIENT = 10;              // approximate minutes per patient (demo)
+  var KEY = 'otd_demo_data_v1';
+  var MYKEY = 'otd_my_patient_id';
+  var SESS = 'otd_admin_ok';
+  var MIN_PER_PATIENT = 10;
   var ADMIN_USER = 'admin';
   var ADMIN_PASS = '1234';
 
   var currentView = 'home';
   var currentTab = 'active';
   var lastSig = '';
-  var mem = null; // fallback if localStorage is blocked
+  var mem = null;
 
   var STATUS = {
     waiting:   ['प्रतीक्षा', 'Waiting'],
@@ -56,6 +70,7 @@
   var toastTimer = null;
   function toast(msg) {
     var t = $('toast');
+    if (!t) return;
     t.innerHTML = msg;
     t.classList.add('show');
     clearTimeout(toastTimer);
@@ -114,7 +129,6 @@
     if (!d.counters) d.counters = {};
     var t = todayStr(), changed = false;
     d.patients.forEach(function (p) {
-      // Old-day patients who never finished become "missed" (kept in history, never deleted)
       if (p.date !== t && (p.status === 'waiting' || p.status === 'called' || p.status === 'skipped')) {
         p.status = 'missed';
         changed = true;
@@ -125,7 +139,9 @@
   }
 
   function findById(d, id) {
-    for (var i = 0; i < d.patients.length; i++) if (d.patients[i].id === id) return d.patients[i];
+    for (var i = 0; i < d.patients.length; i++) {
+      if (d.patients[i].id === id) return d.patients[i];
+    }
     return null;
   }
   function todays(d) {
@@ -143,7 +159,7 @@
     return list.length ? list[list.length - 1] : null;
   }
 
-  // Next token is always max(counter, highest token today) + 1 -> never duplicates
+  // Agla token hamesha (aaj ka sabse bada token + 1) hota hai -> kabhi duplicate nahi
   function nextToken(d) {
     var t = todayStr();
     var max = d.counters[t] || 0;
@@ -185,24 +201,32 @@
   function tidy(s) { return String(s).replace(/\s+/g, ' ').trim(); }
 
   function setErr(inputId, errId, msg) {
-    $(errId).innerHTML = msg || '';
-    if (inputId) { if (msg) $(inputId).classList.add('bad'); else $(inputId).classList.remove('bad'); }
+    var e = $(errId);
+    if (e) e.innerHTML = msg || '';
+    if (inputId && $(inputId)) {
+      if (msg) $(inputId).classList.add('bad');
+      else $(inputId).classList.remove('bad');
+    }
   }
 
   /* ================= NAVIGATION ================= */
   function show(name) {
     if (name === 'admin' && !isAdmin()) name = 'login';
+    var target = $('v-' + name);
+    if (!target) return;
     var views = document.querySelectorAll('.view');
     for (var i = 0; i < views.length; i++) views[i].classList.remove('active');
-    $('v-' + name).classList.add('active');
+    target.classList.add('active');
     currentView = name;
     window.scrollTo(0, 0);
+
     if (name === 'form') {
       $('f-name').value = ''; $('f-city').value = ''; $('f-mobile').value = '';
       setErr('f-name', 'e-name'); setErr('f-city', 'e-city'); setErr('f-mobile', 'e-mobile'); setErr(null, 'e-form');
     }
     if (name === 'track') { $('tr-mobile').value = ''; setErr('tr-mobile', 'e-track'); }
     if (name === 'login') { $('l-user').value = ''; $('l-pass').value = ''; setErr(null, 'e-login'); }
+
     lastSig = '';
     render();
   }
@@ -223,6 +247,7 @@
 
   function renderTicket() {
     var box = $('t-content');
+    if (!box) return;
     var d = load(), id = getMy(), p = id ? findById(d, id) : null;
     if (!p) {
       box.innerHTML = '<div class="card center"><p>कोई टोकन नहीं मिला।<br>No token found.</p>' +
@@ -231,8 +256,8 @@
     }
     var ahead = aheadCount(d, p);
     var position = '-', wait = '-', extra = '';
+
     if (p.date !== todayStr()) {
-      position = '-'; wait = '-';
       extra = '<div class="turn-now" style="background:#eee;color:#555">यह टोकन पुराने दिन का है।<br>This token is from an earlier day.</div>';
     } else if (p.status === 'called') {
       position = 'अभी आपकी बारी<br>Your turn now';
@@ -289,12 +314,10 @@
   }
 
   function patientRow(p, historyMode) {
-    var extra = '';
-    if (historyMode) {
-      extra = '<span>🗓 ' + dateTimeStr(p.completedAt || p.bookedAt) + '</span>';
-    } else {
-      extra = '<span>🕒 बुकिंग | Booked: ' + timeStr(p.bookedAt) + '</span>';
-    }
+    var extra = historyMode
+      ? '<span>🗓 ' + dateTimeStr(p.completedAt || p.bookedAt) + '</span>'
+      : '<span>🕒 बुकिंग | Booked: ' + timeStr(p.bookedAt) + '</span>';
+    var st = STATUS[p.status] ? STATUS[p.status][0] + '<br>' + STATUS[p.status][1] : p.status;
     return '<div class="prow s-' + p.status + '">' +
       '<div class="prow-top">' +
         '<div class="ptoken">' + p.token + '</div>' +
@@ -302,7 +325,7 @@
           '<span>📍 ' + esc(p.city) + '</span>' +
           '<span>📞 ' + esc(p.mobile) + '</span>' + extra +
         '</div>' +
-        '<span class="chip ' + p.status + '">' + (STATUS[p.status] ? STATUS[p.status][0] + '<br>' + STATUS[p.status][1] : p.status) + '</span>' +
+        '<span class="chip ' + p.status + '">' + st + '</span>' +
       '</div>' + rowActions(p, historyMode) + '</div>';
   }
 
@@ -330,8 +353,8 @@
     $('a-complete').disabled = !cur;
     $('a-skip').disabled = !cur;
 
-    $('a-tab-active').classList.toggle('active', currentTab === 'active');
-    $('a-tab-history').classList.toggle('active', currentTab === 'history');
+    if (currentTab === 'active') $('a-tab-active').classList.add('active'); else $('a-tab-active').classList.remove('active');
+    if (currentTab === 'history') $('a-tab-history').classList.add('active'); else $('a-tab-history').classList.remove('active');
 
     var html = '';
     if (currentTab === 'active') {
@@ -362,9 +385,11 @@
   function callNext() {
     var d = load(), list = todays(d);
     if (list.some(function (p) { return p.status === 'called'; })) {
-      toast('पहले वर्तमान मरीज पूरा करें या छोड़ें<br>Complete or skip the current patient first'); return;
+      toast('पहले वर्तमान मरीज पूरा करें या छोड़ें<br>Complete or skip the current patient first');
+      return;
     }
-    var waiting = list.filter(function (p) { return p.status === 'waiting'; }).sort(function (a, b) { return a.token - b.token; });
+    var waiting = list.filter(function (p) { return p.status === 'waiting'; })
+      .sort(function (a, b) { return a.token - b.token; });
     if (!waiting.length) { toast('कतार में कोई मरीज नहीं<br>No waiting patients'); return; }
     waiting[0].status = 'called';
     waiting[0].calledAt = Date.now();
@@ -372,8 +397,9 @@
     toast('📣 टोकन ' + waiting[0].token + ' बुलाया गया<br>Token ' + waiting[0].token + ' called');
     lastSig = ''; render();
   }
+
   function changeStatus(id, action) {
-    var d = load(), t = todayStr();
+    var d = load();
     var p = id ? findById(d, id) : todays(d).filter(function (x) { return x.status === 'called'; })[0];
     if (!p) { toast('कोई मरीज चुना नहीं गया<br>No patient selected'); return; }
     if (action === 'complete') {
@@ -394,13 +420,16 @@
   /* ================= DEMO NOTIFICATIONS ================= */
   function notify(kind, hi, en, body) {
     var box = $('notifs');
+    if (!box) return;
     var el = document.createElement('div');
     el.className = 'notif ' + kind;
     el.innerHTML =
       '<span class="tag">🧪 डेमो सिम्युलेटेड नोटिफिकेशन | DEMO simulated notification – not a real push</span>' +
       '<b>🔔 ' + hi + '<br>' + en + '</b><p>' + body + '</p>' +
       '<button type="button">ठीक है | OK</button>';
-    el.querySelector('button').addEventListener('click', function () { if (el.parentNode) el.parentNode.removeChild(el); });
+    el.querySelector('button').addEventListener('click', function () {
+      if (el.parentNode) el.parentNode.removeChild(el);
+    });
     box.appendChild(el);
     setTimeout(function () { if (el.parentNode) el.parentNode.removeChild(el); }, 25000);
     try { if (navigator.vibrate) navigator.vibrate([200, 100, 200]); } catch (e) {}
@@ -434,21 +463,21 @@
     if (sig !== lastSig) { lastSig = sig; render(); }
   }
 
-  /* ================= EVENTS ================= */
-  function wire() {
-    document.addEventListener('click', function (e) {
-      var g = e.target.closest ? e.target.closest('[data-go]') : null;
-      if (g) { go(g.getAttribute('data-go')); return; }
-      var a = e.target.closest ? e.target.closest('[data-act]') : null;
-      if (a) { changeStatus(a.getAttribute('data-id'), a.getAttribute('data-act')); }
-    });
+  /* ================= SPLASH ================= */
+  var splashDone = false;
+  function endSplash() {
+    if (splashDone) return;
+    splashDone = true;
+    var s = $('splash');
+    if (s) {
+      s.classList.add('hide');
+      setTimeout(function () { s.style.display = 'none'; }, 800);
+    }
+    $('topbar').classList.remove('hidden');
+    $('ribbon').classList.remove('hidden');
+    show('home');
+  }
 
-    // Booking form
-    $('bookForm').addEventListener('submit', function (e) {
-      e.preventDefault();
-      var name = tidy($('f-name').value), city = tidy($('f-city').value), mob = cleanMobile($('f-mobile').value);
-      var ok = true;
-      setErr(null, 'e-form');
-      if (!validText(name)) { setErr('f-name', 'e-name', 'कृपया सही नाम लिखें (केवल अक्षर)।<br>Please enter a valid name (letters only).'); ok = false; } else setErr('f-name', 'e-name');
-      if (!validText(city)) { setErr('f-city', 'e-city', 'कृपया सही शहर का नाम लिखें।<br>Please enter a valid city name.'); ok = false; } else setErr('f-city', 'e-city');
-      if (!validMobile(mob)) { setEr
+  /* ================= EVENTS ================= */
+  function wireClicks() {
+    // Sabhi data-go aur data-act wale buttons yahin se chalte hain
