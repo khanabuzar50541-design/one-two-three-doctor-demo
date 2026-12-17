@@ -1,8 +1,8 @@
 (function () {
   'use strict';
 
-  /* ================= ERROR DIKHANE KE LIYE (red box) ================= */
-  window.addEventListener('error', function (e) {
+  /* ===== ERROR DIKHANE KE LIYE: koi bhi error aaye to neeche laal dabba dikhega ===== */
+  function showError(msg) {
     try {
       var b = document.getElementById('otd-error');
       if (!b) {
@@ -11,11 +11,14 @@
         b.style.cssText = 'position:fixed;left:0;right:0;bottom:0;z-index:99999;background:#d64545;color:#fff;padding:10px;font-size:13px;word-break:break-word';
         document.body.appendChild(b);
       }
-      b.textContent = 'Error: ' + e.message + ' (line ' + e.lineno + ')';
+      b.textContent = 'Error: ' + msg;
     } catch (x) {}
+  }
+  window.addEventListener('error', function (e) {
+    showError(e.message + ' (line ' + e.lineno + ')');
   });
 
-  /* ================= SETTINGS ================= */
+  /* ===== SETTINGS ===== */
   var KEY = 'otd_demo_data_v1';
   var MYKEY = 'otd_my_patient_id';
   var SESS = 'otd_admin_ok';
@@ -27,6 +30,8 @@
   var currentTab = 'active';
   var lastSig = '';
   var mem = null;
+  var memMy = null;
+  var memAdmin = false;
 
   var STATUS = {
     waiting:   ['प्रतीक्षा', 'Waiting'],
@@ -36,7 +41,7 @@
     missed:    ['छूटा', 'Missed']
   };
 
-  /* ================= HELPERS ================= */
+  /* ===== HELPERS ===== */
   function $(id) { return document.getElementById(id); }
   function pad(n) { return n < 10 ? '0' + n : '' + n; }
   function todayStr() {
@@ -62,10 +67,30 @@
     var x = STATUS[s] || [s, s];
     return x[0] + ' | ' + x[1];
   }
-  function getMy() { try { return localStorage.getItem(MYKEY); } catch (e) { return null; } }
-  function setMy(id) { try { localStorage.setItem(MYKEY, id); } catch (e) {} }
-  function clearMy() { try { localStorage.removeItem(MYKEY); } catch (e) {} }
-  function isAdmin() { try { return sessionStorage.getItem(SESS) === '1'; } catch (e) { return false; } }
+
+  function getMy() {
+    try { var v = localStorage.getItem(MYKEY); if (v) return v; } catch (e) {}
+    return memMy;
+  }
+  function setMy(id) {
+    memMy = id;
+    try { localStorage.setItem(MYKEY, id); } catch (e) {}
+  }
+  function clearMy() {
+    memMy = null;
+    try { localStorage.removeItem(MYKEY); } catch (e) {}
+  }
+  function isAdmin() {
+    try { if (sessionStorage.getItem(SESS) === '1') return true; } catch (e) {}
+    return memAdmin;
+  }
+  function setAdmin(v) {
+    memAdmin = v;
+    try {
+      if (v) sessionStorage.setItem(SESS, '1');
+      else sessionStorage.removeItem(SESS);
+    } catch (e) {}
+  }
 
   var toastTimer = null;
   function toast(msg) {
@@ -77,7 +102,7 @@
     toastTimer = setTimeout(function () { t.classList.remove('show'); }, 3200);
   }
 
-  /* ================= DATA ================= */
+  /* ===== DATA (sab kuch fictional) ===== */
   function sampleData() {
     var t = todayStr(), now = Date.now();
     var list = [
@@ -129,6 +154,7 @@
     if (!d.counters) d.counters = {};
     var t = todayStr(), changed = false;
     d.patients.forEach(function (p) {
+      // Purane din ke adhure mareez "missed" ho jate hain (history mein rehte hain, delete nahi hote)
       if (p.date !== t && (p.status === 'waiting' || p.status === 'called' || p.status === 'skipped')) {
         p.status = 'missed';
         changed = true;
@@ -159,7 +185,7 @@
     return list.length ? list[list.length - 1] : null;
   }
 
-  // Agla token hamesha (aaj ka sabse bada token + 1) hota hai -> kabhi duplicate nahi
+  // Agla token = aaj ka sabse bada token + 1  ->  kabhi duplicate nahi hota
   function nextToken(d) {
     var t = todayStr();
     var max = d.counters[t] || 0;
@@ -188,7 +214,7 @@
     return { patient: p };
   }
 
-  /* ================= VALIDATION ================= */
+  /* ===== VALIDATION ===== */
   function cleanMobile(v) {
     var s = String(v).replace(/[\s\-()]/g, '');
     if (s.indexOf('+91') === 0) s = s.slice(3);
@@ -209,7 +235,7 @@
     }
   }
 
-  /* ================= NAVIGATION ================= */
+  /* ===== NAVIGATION ===== */
   function show(name) {
     if (name === 'admin' && !isAdmin()) name = 'login';
     var target = $('v-' + name);
@@ -240,7 +266,7 @@
     show(name);
   }
 
-  /* ================= RENDER: TICKET ================= */
+  /* ===== RENDER: TICKET ===== */
   function infoRow(hi, en, val) {
     return '<div class="info-row"><div class="k">' + hi + '<br>' + en + '</div><div class="v">' + val + '</div></div>';
   }
@@ -251,7 +277,7 @@
     var d = load(), id = getMy(), p = id ? findById(d, id) : null;
     if (!p) {
       box.innerHTML = '<div class="card center"><p>कोई टोकन नहीं मिला।<br>No token found.</p>' +
-        '<button class="btn" data-go="form">📅 अपॉइंटमेंट लें | Book Appointment</button></div>';
+        '<button type="button" class="btn" data-go="form">📅 अपॉइंटमेंट लें | Book Appointment</button></div>';
       return;
     }
     var ahead = aheadCount(d, p);
@@ -293,22 +319,22 @@
       '</div>' +
       '<div class="card"><p class="small">🔔 यह पेज अपने आप अपडेट होता है। डेमो नोटिफिकेशन इसी ऐप में दिखेंगे।<br>' +
       'This page updates automatically. Demo notifications appear inside this app.</p></div>' +
-      '<button class="btn" data-go="home">🏠 होम | Home</button>' +
+      '<button type="button" class="btn" data-go="home">🏠 होम | Home</button>' +
       '<div class="gap"></div>' +
-      '<button class="btn secondary" data-go="form">➕ दूसरा अपॉइंटमेंट | Book Another</button>';
+      '<button type="button" class="btn secondary" data-go="form">➕ दूसरा अपॉइंटमेंट | Book Another</button>';
   }
 
-  /* ================= RENDER: ADMIN ================= */
+  /* ===== RENDER: ADMIN ===== */
   function rowActions(p, historyMode) {
     if (historyMode) return '';
     var h = '';
     if (p.status === 'called') {
-      h += '<button class="btn good" data-act="complete" data-id="' + p.id + '">✔ पूर्ण | Complete</button>';
-      h += '<button class="btn warn" data-act="skip" data-id="' + p.id + '">⏭ छोड़ें | Skip</button>';
+      h += '<button type="button" class="btn good" data-act="complete" data-id="' + p.id + '">✔ पूर्ण | Complete</button>';
+      h += '<button type="button" class="btn warn" data-act="skip" data-id="' + p.id + '">⏭ छोड़ें | Skip</button>';
     } else if (p.status === 'waiting') {
-      h += '<button class="btn warn" data-act="skip" data-id="' + p.id + '">⏭ छोड़ें | Skip</button>';
+      h += '<button type="button" class="btn warn" data-act="skip" data-id="' + p.id + '">⏭ छोड़ें | Skip</button>';
     } else if (p.status === 'skipped') {
-      h += '<button class="btn secondary" data-act="return" data-id="' + p.id + '">↩ कतार में लौटाएँ | Return to queue</button>';
+      h += '<button type="button" class="btn secondary" data-act="return" data-id="' + p.id + '">↩ कतार में लौटाएँ | Return to queue</button>';
     }
     return h ? '<div class="pacts">' + h + '</div>' : '';
   }
@@ -346,7 +372,7 @@
 
     var cur = list.filter(function (p) { return p.status === 'called'; })[0];
     $('a-now').innerHTML = cur
-      ? '<b>अभी देख रहे हैं | Now serving</b><br><span style="font-size:30px;font-weight:900;color:var(--mint-dark)">#' + cur.token + '</span> ' + esc(cur.name)
+      ? '<b>अभी देख रहे हैं | Now serving</b><br><span style="font-size:30px;font-weight:900;color:#23896a">#' + cur.token + '</span> ' + esc(cur.name)
       : '<b>कोई मरीज नहीं बुलाया गया</b><br>No patient is being served now';
 
     $('a-callnext').disabled = !!cur || w === 0;
@@ -369,7 +395,7 @@
     } else {
       var hist = d.patients.filter(function (p) { return p.status === 'completed' || p.status === 'missed'; });
       hist.sort(function (a, b) { return (b.completedAt || b.bookedAt) - (a.completedAt || a.bookedAt); });
-      html = '<div class="small" style="padding:0 6px">📁 पूरे रिकॉर्ड सुरक्षित रहते हैं – कभी नहीं मिटते (केवल रीसेट पर)।<br>Records are kept permanently (only Reset clears the demo).</div>';
+      html = '<div class="small" style="padding:0 6px">📁 रिकॉर्ड सुरक्षित रहते हैं – कभी नहीं मिटते (केवल रीसेट पर)।<br>Records are kept permanently (only Reset clears the demo).</div>';
       if (!hist.length) html += '<div class="card empty">अभी इतिहास खाली है।<br>History is empty.</div>';
       hist.forEach(function (p) { html += patientRow(p, true); });
     }
@@ -381,7 +407,7 @@
     else if (currentView === 'admin') renderAdmin();
   }
 
-  /* ================= ADMIN ACTIONS ================= */
+  /* ===== ADMIN ACTIONS ===== */
   function callNext() {
     var d = load(), list = todays(d);
     if (list.some(function (p) { return p.status === 'called'; })) {
@@ -396,6 +422,7 @@
     save(d);
     toast('📣 टोकन ' + waiting[0].token + ' बुलाया गया<br>Token ' + waiting[0].token + ' called');
     lastSig = ''; render();
+    tick();
   }
 
   function changeStatus(id, action) {
@@ -415,9 +442,10 @@
     }
     save(d);
     lastSig = ''; render();
+    tick();
   }
 
-  /* ================= DEMO NOTIFICATIONS ================= */
+  /* ===== DEMO NOTIFICATIONS (simulated) ===== */
   function notify(kind, hi, en, body) {
     var box = $('notifs');
     if (!box) return;
@@ -456,28 +484,17 @@
     if (changed) save(d);
   }
 
-  /* ================= LIVE UPDATE ================= */
+  /* ===== LIVE UPDATE ===== */
   function tick() {
-    checkNotifications();
-    var sig = (rawData() || '') + '|' + currentView + '|' + currentTab + '|' + todayStr();
-    if (sig !== lastSig) { lastSig = sig; render(); }
+    try {
+      checkNotifications();
+      var sig = (rawData() || '') + '|' + currentView + '|' + currentTab + '|' + todayStr();
+      if (sig !== lastSig) { lastSig = sig; render(); }
+    } catch (e) { showError(e.message); }
   }
 
-  /* ================= SPLASH ================= */
+  /* ===== SPLASH ===== */
   var splashDone = false;
   function endSplash() {
     if (splashDone) return;
-    splashDone = true;
-    var s = $('splash');
-    if (s) {
-      s.classList.add('hide');
-      setTimeout(function () { s.style.display = 'none'; }, 800);
-    }
-    $('topbar').classList.remove('hidden');
-    $('ribbon').classList.remove('hidden');
-    show('home');
-  }
-
-  /* ================= EVENTS ================= */
-  function wireClicks() {
-    // Sabhi data-go aur data-act wale buttons yahin se chalte hain
+    splashDone 
