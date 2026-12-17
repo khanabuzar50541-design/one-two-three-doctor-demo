@@ -16,7 +16,7 @@
 <div id="toast"></div>
 
 <!-- 1. SPLASH SCREEN -->
-<section id="splash" data-go="home">
+<section id="splash">
   <div class="splash-inner">
     <svg class="steth" viewBox="0 0 200 220" aria-hidden="true">
       <circle class="s-ear" cx="50" cy="18" r="8"/>
@@ -184,5 +184,19 @@
 </footer>
 
 <script src="script.js"></script>
+<script>
+/* Suraksha: agar kisi karan se splash atak jaye to 5 second baad apne aap hat jayega */
+setTimeout(function () {
+  var s = document.getElementById('splash');
+  if (s && s.style.display !== 'none') {
+    s.style.display = 'none';
+    document.getElementById('topbar').classList.remove('hidden');
+    document.getElementById('ribbon').classList.remove('hidden');
+    var h = document.getElementById('v-home');
+    var anyActive = document.querySelector('.view.active');
+    if (h && !anyActive) h.classList.add('active');
+  }
+}, 5000);
+</script>
 </body>
-  </html>
+        </html>
