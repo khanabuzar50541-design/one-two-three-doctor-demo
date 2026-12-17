@@ -40,11 +40,11 @@
 
 <!-- TOP BAR -->
 <header id="topbar" class="hidden">
-  <button type="button" class="brand" data-go="home" aria-label="Home">
+  <button class="brand" data-go="home" aria-label="Home">
     <img src="icon.svg" alt="" width="38" height="38">
     <span>ONE TWO THREE DOCTOR</span>
   </button>
-  <button type="button" class="doc-btn" data-go="doctor">👨‍⚕️ डॉक्टर<br>Doctor</button>
+  <button class="doc-btn" data-go="doctor">👨‍⚕️ डॉक्टर<br>Doctor</button>
 </header>
 <div class="ribbon hidden" id="ribbon">
   🧪 डेमो / टेस्ट वर्जन – केवल काल्पनिक जानकारी भरें<br>
@@ -62,9 +62,9 @@
     <p>बिना लाइन में खड़े हुए अपना टोकन लें।<br>Get your token without standing in a queue.</p>
   </div>
 
-  <button type="button" class="btn" data-go="form">📅 अपॉइंटमेंट लें | Book Appointment</button>
+  <button class="btn" data-go="form">📅 अपॉइंटमेंट लें | Book Appointment</button>
   <div class="gap"></div>
-  <button type="button" class="btn secondary" data-go="mytoken">🎫 मेरा टोकन देखें | Check My Token</button>
+  <button class="btn secondary" data-go="mytoken">🎫 मेरा टोकन देखें | Check My Token</button>
 
   <div class="card">
     <h3>कैसे करें? | How to use</h3>
@@ -79,7 +79,7 @@
 
 <!-- 3. APPOINTMENT FORM -->
 <section class="view" id="v-form">
-  <button type="button" class="back" data-go="home">⬅ वापस | Back</button>
+  <button class="back" data-go="home">⬅ वापस | Back</button>
   <div class="card">
     <h2>अपॉइंटमेंट फॉर्म</h2>
     <h3>Appointment Form</h3>
@@ -111,7 +111,7 @@
 
 <!-- CHECK MY TOKEN -->
 <section class="view" id="v-track">
-  <button type="button" class="back" data-go="home">⬅ वापस | Back</button>
+  <button class="back" data-go="home">⬅ वापस | Back</button>
   <div class="card">
     <h2>मेरा टोकन देखें</h2>
     <h3>Check My Token</h3>
@@ -122,13 +122,13 @@
       <div class="gap"></div>
       <button type="submit" class="btn">🔍 देखें | Check</button>
     </form>
-    <p class="small">टेस्ट के लिए नमूना नंबर: 9000000003<br>Sample number for testing: 9000000003</p>
+    <p class="small">टेस्ट के लिए नमूना नंबर: 9000000003 <br>Sample number for testing: 9000000003</p>
   </div>
 </section>
 
 <!-- 5. ADMIN LOGIN -->
 <section class="view" id="v-login">
-  <button type="button" class="back" data-go="home">⬅ वापस | Back</button>
+  <button class="back" data-go="home">⬅ वापस | Back</button>
   <div class="card">
     <h2>डॉक्टर लॉगिन</h2>
     <h3>Doctor Login (Demo)</h3>
@@ -153,25 +153,25 @@
         <h2>डॉक्टर पैनल | Doctor Panel</h2>
         <div class="small" id="a-date"></div>
       </div>
-      <button type="button" class="btn small secondary" id="a-logout">🚪 लॉगआउट<br>Logout</button>
+      <button class="btn small secondary" id="a-logout">🚪 लॉगआउट<br>Logout</button>
     </div>
     <div id="a-stats" class="stats"></div>
     <div id="a-now" class="now"></div>
     <div class="btn-grid">
-      <button type="button" class="btn" id="a-callnext">📣 अगला मरीज बुलाएँ<br>Call Next Patient</button>
-      <button type="button" class="btn good" id="a-complete">✔ पूर्ण करें<br>Mark as Completed</button>
-      <button type="button" class="btn warn" id="a-skip">⏭ छोड़ें<br>Skip Patient</button>
+      <button class="btn" id="a-callnext">📣 अगला मरीज बुलाएँ<br>Call Next Patient</button>
+      <button class="btn good" id="a-complete">✔ पूर्ण करें<br>Mark as Completed</button>
+      <button class="btn warn" id="a-skip">⏭ छोड़ें<br>Skip Patient</button>
     </div>
   </div>
 
   <div class="tabs">
-    <button type="button" class="tab active" id="a-tab-active">आज की कतार<br>Active Queue</button>
-    <button type="button" class="tab" id="a-tab-history">इतिहास<br>History</button>
+    <button class="tab active" id="a-tab-active">आज की कतार<br>Active Queue</button>
+    <button class="tab" id="a-tab-history">इतिहास<br>History</button>
   </div>
   <div id="a-list"></div>
 
   <div class="card">
-    <button type="button" class="btn danger" id="a-reset">♻ डेमो डेटा रीसेट | Reset Demo Data</button>
+    <button class="btn danger" id="a-reset">♻ डेमो डेटा रीसेट | Reset Demo Data</button>
     <p class="small">इससे सभी डेमो रिकॉर्ड मिटकर नमूना मरीज वापस आ जाएँगे।<br>This erases all demo records and restores the sample patients.</p>
   </div>
 </section>
@@ -184,5 +184,19 @@
 </footer>
 
 <script src="script.js"></script>
+<script>
+/* Suraksha: agar kisi karan se splash atak jaye to 5 second baad apne aap hat jayega */
+setTimeout(function () {
+  var s = document.getElementById('splash');
+  if (s && s.style.display !== 'none') {
+    s.style.display = 'none';
+    document.getElementById('topbar').classList.remove('hidden');
+    document.getElementById('ribbon').classList.remove('hidden');
+    var h = document.getElementById('v-home');
+    var anyActive = document.querySelector('.view.active');
+    if (h && !anyActive) h.classList.add('active');
+  }
+}, 5000);
+</script>
 </body>
-        </html>
+  </html>
