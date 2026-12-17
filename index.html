@@ -1,202 +1,358 @@
 <!DOCTYPE html>
-<html lang="en">
+<html lang="hi">
 <head>
 <meta charset="UTF-8">
-<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-<meta name="theme-color" content="#3EB489">
-<title>ONE TWO THREE DOCTOR</title>
-<link rel="manifest" href="manifest.json">
-<link rel="icon" href="icon.svg" type="image/svg+xml">
-<link rel="apple-touch-icon" href="icon.svg">
-<link rel="stylesheet" href="style.css">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="theme-color" content="#2fa77a">
+<title>123 Doctor</title>
+<style>
+:root{--g:#2fa77a;--gd:#1e7a58;--gl:#e6f7f0;--bg:#f5fbf8;--ink:#14332a;--mut:#5a736a;--red:#d64545;--amber:#e8a317}
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+body{margin:0;font-family:system-ui,-apple-system,"Segoe UI",Roboto,"Noto Sans","Noto Sans Devanagari",sans-serif;background:var(--bg);color:var(--ink);font-size:18px;line-height:1.4}
+h2{margin:0 0 4px;font-size:24px}
+h3{margin:0 0 6px;font-size:18px;color:var(--gd)}
+p{margin:8px 0}
+small,.small{font-size:14px;color:var(--mut)}
+.center{text-align:center}
+.gap{height:12px}
+
+/* ---------- SPLASH (छोटा और तेज़, ~2.5 सेकंड) ---------- */
+#splash{position:fixed;top:0;left:0;right:0;bottom:0;z-index:1000;background:#fff;display:flex;flex-direction:column;align-items:center;justify-content:center;animation:splashOut .4s ease 2.1s forwards}
+#splash.gone{display:none}
+@keyframes splashOut{to{opacity:0;visibility:hidden}}
+.steth{width:120px;height:132px;overflow:visible}
+.ear{fill:var(--gd)}
+.tube{fill:none;stroke:var(--g);stroke-width:8;stroke-linecap:round;stroke-dasharray:1;stroke-dashoffset:1;animation:draw .8s ease forwards}
+.tube.t2{animation-delay:.15s}
+.tube.t3{animation-delay:.4s}
+@keyframes draw{to{stroke-dashoffset:0}}
+.chest{transform-origin:156px 192px;opacity:0;animation:show .2s ease .8s forwards,beat .7s ease-in-out 1s 2}
+@keyframes show{to{opacity:1}}
+@keyframes beat{0%,100%{transform:scale(1)}30%{transform:scale(1.25)}60%{transform:scale(1.1)}}
+.ecg{width:220px;height:44px;margin-top:6px}
+.ecg path{fill:none;stroke:var(--gd);stroke-width:3.5;stroke-linecap:round;stroke-linejoin:round;stroke-dasharray:1;stroke-dashoffset:1;animation:draw 1s linear .5s forwards}
+.sp-title{font-size:34px;font-weight:900;color:var(--gd);letter-spacing:1px;margin-top:6px;animation:rise .6s ease .5s both}
+.sp-sub{color:var(--mut);margin:2px 0 0;animation:rise .6s ease .8s both}
+@keyframes rise{from{opacity:0;transform:translateY(10px)}to{opacity:1;transform:none}}
+
+/* ---------- TOP BAR ---------- */
+#top{position:sticky;top:0;z-index:50;background:#fff;border-bottom:3px solid var(--g);padding:8px 12px;display:flex;align-items:center;justify-content:space-between}
+.logo{font-size:22px;font-weight:900;color:var(--gd);border:none;background:none;font-family:inherit;padding:6px 0}
+.docbtn{border:2px solid var(--g);background:var(--gl);color:var(--gd);border-radius:14px;padding:6px 12px;font-weight:700;font-size:13px;min-height:46px;font-family:inherit;line-height:1.2}
+.ribbon{background:#fff8e1;color:#7a5b00;text-align:center;font-size:13px;padding:5px 10px}
+
+/* ---------- VIEWS ---------- */
+.view{display:none;max-width:560px;margin:0 auto;padding:14px}
+.view.on{display:block;animation:fade .3s ease}
+@keyframes fade{from{opacity:0;transform:translateY(8px)}to{opacity:1;transform:none}}
+.card{background:#fff;border-radius:20px;padding:16px;margin:12px 0;box-shadow:0 5px 18px rgba(47,167,122,.15);border:1px solid var(--gl)}
+.hero{text-align:center;background:linear-gradient(180deg,#fff,var(--gl))}
+.hero .big{font-size:56px}
+
+/* ---------- BUTTONS ---------- */
+.btn{display:flex;align-items:center;justify-content:center;gap:8px;width:100%;min-height:68px;border:none;border-radius:18px;font-size:20px;font-weight:800;line-height:1.25;background:var(--g);color:#fff;padding:12px;text-align:center;box-shadow:0 5px 14px rgba(47,167,122,.35);cursor:pointer;font-family:inherit}
+.btn:active{transform:scale(.97)}
+.btn.sec{background:#fff;color:var(--gd);border:2px solid var(--g);box-shadow:none}
+.btn.amber{background:var(--amber)}
+.btn.red{background:var(--red)}
+.btn:disabled{opacity:.4;box-shadow:none}
+.back{border:none;background:none;color:var(--gd);font-size:18px;font-weight:800;padding:10px 4px;min-height:48px;font-family:inherit}
+
+/* ---------- STEPS ---------- */
+.steps{list-style:none;margin:8px 0 0;padding:0}
+.steps li{display:flex;gap:12px;align-items:center;margin:12px 0}
+.steps .n{flex:0 0 42px;height:42px;border-radius:50%;background:var(--g);color:#fff;font-weight:900;display:flex;align-items:center;justify-content:center;font-size:20px}
+
+/* ---------- FORM ---------- */
+.lbl{display:flex;justify-content:space-between;align-items:center;gap:8px;margin-top:16px;font-weight:800;font-size:19px}
+.lbl small{display:block;font-weight:600}
+.help{flex:0 0 auto;border:2px solid var(--g);background:var(--gl);color:var(--gd);border-radius:999px;min-height:48px;min-width:64px;font-size:18px;font-weight:900;font-family:inherit}
+input{width:100%;min-height:62px;font-size:22px;padding:10px 14px;border:2px solid #cfe9de;border-radius:16px;background:#fbfffd;color:var(--ink);font-family:inherit;margin-top:6px}
+input:focus{outline:none;border-color:var(--g);box-shadow:0 0 0 4px rgba(47,167,122,.2)}
+input.bad{border-color:var(--red)}
+input.glow{animation:glow 1.2s ease 2}
+@keyframes glow{50%{box-shadow:0 0 0 8px rgba(47,167,122,.35)}}
+.tip{display:none;background:#fffbe6;border:2px dashed var(--amber);border-radius:14px;padding:10px 12px;margin-top:8px;font-size:18px}
+.tip.on{display:block}
+.err{color:var(--red);font-weight:700;font-size:15px;margin-top:4px}
+
+/* ---------- QUEUE ---------- */
+.okbox{background:#d8f5e6;color:#14764b;border-radius:16px;padding:12px;font-weight:800;text-align:center;font-size:20px;margin-bottom:8px}
+.serving{background:var(--gl);border:2px solid var(--g);border-radius:16px;padding:10px;text-align:center;font-weight:800}
+.serving b{font-size:30px;color:var(--gd)}
+.mine{text-align:center;border:3px solid var(--g)}
+.tokno{font-size:80px;font-weight:900;color:var(--gd);line-height:1}
+.irow{display:flex;justify-content:space-between;gap:10px;padding:9px 0;border-bottom:1px solid var(--gl);text-align:left}
+.irow:last-child{border-bottom:none}
+.irow .k{color:var(--mut);font-size:15px}
+.irow .v{font-weight:800;text-align:right}
+.turn{background:#fff1cf;color:#8a5a00;border-radius:14px;padding:12px;font-weight:900;font-size:22px;margin:10px 0}
+.row{display:flex;align-items:center;gap:10px;background:#fff;border:1px solid var(--gl);border-left:8px solid #bcd9cd;border-radius:16px;padding:10px;margin:8px 0}
+.row .tk{flex:0 0 54px;height:54px;border-radius:14px;background:var(--gl);color:var(--gd);font-size:24px;font-weight:900;display:flex;align-items:center;justify-content:center}
+.row .nm{flex:1;min-width:0}
+.row .nm b{display:block;font-size:18px;word-break:break-word}
+.row .nm span{font-size:14px;color:var(--mut)}
+.row .st{font-size:13px;font-weight:800;text-align:center;border-radius:999px;padding:4px 10px;background:#e8f1ff;color:#1f5fc4}
+.row.called{background:#fffbef;border-left-color:var(--amber)}
+.row.called .st{background:#fff1cf;color:#8a5a00}
+.row.done{opacity:.55}
+.row.done .st{background:#d8f5e6;color:#14764b}
+.row.me{background:var(--g);border-color:var(--gd);border-left-color:var(--gd);color:#fff;box-shadow:0 6px 16px rgba(30,122,88,.4)}
+.row.me .tk{background:#fff;color:var(--gd)}
+.row.me .nm span{color:#eafff6}
+.row.me .st{background:#fff;color:var(--gd)}
+.youtag{display:block;font-weight:900;font-size:14px;color:#fff}
+
+/* ---------- DOCTOR ---------- */
+.stats{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin:12px 0}
+.stat{background:var(--gl);border-radius:14px;text-align:center;padding:8px 2px}
+.stat b{display:block;font-size:28px;color:var(--gd)}
+.stat span{font-size:12px;color:var(--mut)}
+.demo{background:#fff8e1;border-radius:14px;padding:10px;text-align:center;margin-top:12px}
+
+/* ---------- NOTIFICATION & TOAST ---------- */
+#notifs{position:fixed;top:8px;left:8px;right:8px;z-index:3000;display:flex;flex-direction:column;gap:8px;max-width:520px;margin:0 auto;pointer-events:none}
+.notif{pointer-events:auto;background:#fff;border-left:10px solid var(--g);border-radius:16px;padding:12px 14px;box-shadow:0 8px 28px rgba(0,0,0,.28);animation:drop .4s ease}
+.notif.call{border-left-color:var(--amber);background:#fffbef}
+.notif .tag{font-size:12px;font-weight:800;color:#7a5b00;background:#fff1cf;display:inline-block;border-radius:8px;padding:2px 8px;margin-bottom:6px}
+.notif b{display:block;font-size:19px}
+.notif p{margin:4px 0 8px;font-size:16px}
+.notif button{border:none;background:var(--g);color:#fff;border-radius:12px;padding:8px 18px;font-weight:800;font-size:16px;min-height:44px;font-family:inherit}
+@keyframes drop{from{opacity:0;transform:translateY(-24px)}to{opacity:1;transform:none}}
+#toast{position:fixed;left:50%;bottom:24px;transform:translateX(-50%) translateY(30px);background:#14332a;color:#fff;padding:12px 18px;border-radius:14px;z-index:3500;opacity:0;transition:all .3s;max-width:90%;text-align:center;font-size:16px;pointer-events:none}
+#toast.show{opacity:1;transform:translateX(-50%) translateY(0)}
+footer{text-align:center;color:var(--mut);font-size:12px;padding:16px 14px 30px}
+</style>
 </head>
 <body>
 
-<div id="notifs" aria-live="polite"></div>
+<div id="notifs"></div>
 <div id="toast"></div>
 
-<!-- 1. SPLASH SCREEN -->
-<section id="splash">
-  <div class="splash-inner">
-    <svg class="steth" viewBox="0 0 200 220" aria-hidden="true">
-      <circle class="s-ear" cx="50" cy="18" r="8"/>
-      <circle class="s-ear" cx="150" cy="18" r="8"/>
-      <path class="s-line" pathLength="1" d="M50 26 V62 Q50 108 100 108"/>
-      <path class="s-line" pathLength="1" d="M150 26 V62 Q150 108 100 108"/>
-      <path class="s-line" pathLength="1" d="M100 108 V150 Q100 192 138 192"/>
-      <g class="s-chest">
-        <circle cx="156" cy="192" r="22" class="s-disc"/>
-        <circle cx="156" cy="192" r="9" class="s-inner"/>
-      </g>
-    </svg>
-    <svg class="ecg" viewBox="0 0 300 60" aria-hidden="true">
-      <path pathLength="1" d="M0 30 H85 L100 30 L112 8 L128 52 L142 16 L154 30 H300"/>
-    </svg>
-    <h1 class="splash-title">ONE TWO THREE<br>DOCTOR</h1>
-    <p class="splash-sub">आपका स्वास्थ्य, हमारी प्राथमिकता<br>Your health, our priority</p>
-    <p class="splash-tap">शुरू करने के लिए छुएँ | Tap to start</p>
-  </div>
-</section>
-
-<!-- TOP BAR -->
-<header id="topbar" class="hidden">
-  <button class="brand" data-go="home" aria-label="Home">
-    <img src="icon.svg" alt="" width="38" height="38">
-    <span>ONE TWO THREE DOCTOR</span>
-  </button>
-  <button class="doc-btn" data-go="doctor">👨‍⚕️ डॉक्टर<br>Doctor</button>
-</header>
-<div class="ribbon hidden" id="ribbon">
-  🧪 डेमो / टेस्ट वर्जन – केवल काल्पनिक जानकारी भरें<br>
-  DEMO / TEST VERSION – enter fictional information only
+<!-- ============ SPLASH ============ -->
+<div id="splash">
+  <svg class="steth" viewBox="0 0 200 220" aria-hidden="true">
+    <circle class="ear" cx="50" cy="18" r="8"/>
+    <circle class="ear" cx="150" cy="18" r="8"/>
+    <path class="tube t1" pathLength="1" d="M50 26 V62 Q50 108 100 108"/>
+    <path class="tube t2" pathLength="1" d="M150 26 V62 Q150 108 100 108"/>
+    <path class="tube t3" pathLength="1" d="M100 108 V150 Q100 192 138 192"/>
+    <g class="chest">
+      <circle cx="156" cy="192" r="22" fill="#2fa77a" stroke="#1e7a58" stroke-width="5"/>
+      <circle cx="156" cy="192" r="9" fill="#fff"/>
+    </g>
+  </svg>
+  <svg class="ecg" viewBox="0 0 300 60" aria-hidden="true">
+    <path pathLength="1" d="M0 30 H85 L100 30 L112 8 L128 52 L142 16 L154 30 H300"/>
+  </svg>
+  <div class="sp-title">123 Doctor</div>
+  <p class="sp-sub">आपका स्वास्थ्य | Your Health</p>
 </div>
 
-<main>
+<!-- ============ TOP BAR ============ -->
+<div id="top">
+  <button type="button" class="logo" data-go="home">🩺 123 Doctor</button>
+  <button type="button" class="docbtn" data-go="doctor">👨‍⚕️ डॉक्टर<br>Doctor</button>
+</div>
+<div class="ribbon">🧪 डेमो वर्जन – केवल काल्पनिक जानकारी भरें | Demo – use fictional data only</div>
 
-<!-- 2. PATIENT HOMEPAGE -->
-<section class="view" id="v-home">
+<!-- ============ HOME ============ -->
+<div class="view on" id="v-home">
   <div class="card hero">
-    <div class="hero-icon">🩺</div>
+    <div class="big">🩺</div>
     <h2>नमस्ते! स्वागत है</h2>
-    <h3>Welcome to ONE TWO THREE DOCTOR</h3>
-    <p>बिना लाइन में खड़े हुए अपना टोकन लें।<br>Get your token without standing in a queue.</p>
+    <h3>Welcome to 123 Doctor</h3>
+    <p>लाइन में खड़े हुए बिना अपना नंबर लें।<br><small>Get your token without standing in a line.</small></p>
   </div>
 
-  <button class="btn" data-go="form">📅 अपॉइंटमेंट लें | Book Appointment</button>
+  <button type="button" class="btn" data-go="form">📅 अपॉइंटमेंट बुक करें<br>Book Appointment</button>
   <div class="gap"></div>
-  <button class="btn secondary" data-go="mytoken">🎫 मेरा टोकन देखें | Check My Token</button>
+  <button type="button" class="btn sec" data-go="queue">🎫 मेरा नंबर / कतार देखें<br>My Number / See Queue</button>
 
   <div class="card">
     <h3>कैसे करें? | How to use</h3>
-    <ol class="steps">
-      <li><span>1</span><div><b>अपॉइंटमेंट लें दबाएँ</b><br>Press "Book Appointment"</div></li>
-      <li><span>2</span><div><b>नाम, शहर, मोबाइल भरें</b><br>Fill name, city and mobile number</div></li>
-      <li><span>3</span><div><b>अपना टोकन नंबर याद रखें</b><br>Remember your token number</div></li>
-      <li><span>4</span><div><b>नोटिफिकेशन आने पर क्लिनिक आएँ</b><br>Come to the clinic when notified</div></li>
-    </ol>
+    <ul class="steps">
+      <li><span class="n">1</span><div><b>"अपॉइंटमेंट बुक करें" दबाएँ</b><br><small>Press "Book Appointment"</small></div></li>
+      <li><span class="n">2</span><div><b>नाम, नंबर, गाँव लिखें</b><br><small>Fill name, mobile, village. Press 🔊 for help.</small></div></li>
+      <li><span class="n">3</span><div><b>अपना नंबर देखें (हरे रंग में)</b><br><small>See your number (in green)</small></div></li>
+      <li><span class="n">4</span><div><b>30 मिनट पहले सूचना आएगी</b><br><small>You get a notice 30 minutes before</small></div></li>
+    </ul>
   </div>
-</section>
+</div>
 
-<!-- 3. APPOINTMENT FORM -->
-<section class="view" id="v-form">
-  <button class="back" data-go="home">⬅ वापस | Back</button>
+<!-- ============ FORM ============ -->
+<div class="view" id="v-form">
+  <button type="button" class="back" data-go="home">⬅ वापस | Back</button>
   <div class="card">
-    <h2>अपॉइंटमेंट फॉर्म</h2>
-    <h3>Appointment Form</h3>
+    <h2>अपॉइंटमेंट बुक करें</h2>
+    <h3>Book Appointment</h3>
+    <p class="small">किसी भी डिब्बे के पास 🔊 दबाएँ – बताएगा क्या लिखना है।<br>Press 🔊 near any box to hear what to write.</p>
+
     <form id="bookForm" novalidate autocomplete="off">
-      <label for="f-name">मरीज का नाम / Patient Name</label>
-      <input id="f-name" type="text" maxlength="50" placeholder="जैसे: राम कुमार / Ram Kumar">
+      <div class="lbl"><span>1. मरीज का नाम<small>Patient Name</small></span><button type="button" class="help" data-help="name">🔊 ?</button></div>
+      <input id="f-name" type="text" maxlength="50" placeholder="जैसे: राम कुमार">
+      <div class="tip" id="tip-name"></div>
       <div class="err" id="e-name"></div>
 
-      <label for="f-city">शहर / City Name</label>
-      <input id="f-city" type="text" maxlength="50" placeholder="जैसे: नांदेड़ / Nanded">
-      <div class="err" id="e-city"></div>
-
-      <label for="f-mobile">मोबाइल नंबर / Mobile Number</label>
-      <input id="f-mobile" type="tel" inputmode="tel" maxlength="15" placeholder="10 अंक / 10 digits">
+      <div class="lbl"><span>2. मोबाइल नंबर<small>Mobile Number</small></span><button type="button" class="help" data-help="mobile">🔊 ?</button></div>
+      <input id="f-mobile" type="tel" inputmode="numeric" maxlength="14" placeholder="10 अंक / 10 digits">
+      <div class="tip" id="tip-mobile"></div>
       <div class="err" id="e-mobile"></div>
 
-      <div class="err" id="e-form"></div>
+      <div class="lbl"><span>3. गाँव / शहर का नाम<small>Village / City</small></span><button type="button" class="help" data-help="city">🔊 ?</button></div>
+      <input id="f-city" type="text" maxlength="50" placeholder="जैसे: नांदेड़">
+      <div class="tip" id="tip-city"></div>
+      <div class="err" id="e-city"></div>
+
       <div class="gap"></div>
-      <button type="submit" class="btn">✅ टोकन लें | Get Token</button>
+      <button type="submit" class="btn">✅ सबमिट करें | Submit</button>
     </form>
-    <p class="small">🧪 डेमो: असली जानकारी न भरें। Demo: do not enter real patient information.</p>
   </div>
-</section>
+</div>
 
-<!-- 4. TOKEN / CONFIRMATION -->
-<section class="view" id="v-ticket">
-  <div id="t-content"></div>
-</section>
+<!-- ============ QUEUE / MY TOKEN ============ -->
+<div class="view" id="v-queue">
+  <button type="button" class="back" data-go="home">⬅ होम | Home</button>
+  <div id="q-body"></div>
+</div>
 
-<!-- CHECK MY TOKEN -->
-<section class="view" id="v-track">
-  <button class="back" data-go="home">⬅ वापस | Back</button>
-  <div class="card">
-    <h2>मेरा टोकन देखें</h2>
-    <h3>Check My Token</h3>
-    <form id="trackForm" novalidate autocomplete="off">
-      <label for="tr-mobile">मोबाइल नंबर / Mobile Number</label>
-      <input id="tr-mobile" type="tel" inputmode="tel" maxlength="15" placeholder="10 अंक / 10 digits">
-      <div class="err" id="e-track"></div>
-      <div class="gap"></div>
-      <button type="submit" class="btn">🔍 देखें | Check</button>
-    </form>
-    <p class="small">टेस्ट के लिए नमूना नंबर: 9000000003 <br>Sample number for testing: 9000000003</p>
-  </div>
-</section>
-
-<!-- 5. ADMIN LOGIN -->
-<section class="view" id="v-login">
-  <button class="back" data-go="home">⬅ वापस | Back</button>
+<!-- ============ DOCTOR LOGIN ============ -->
+<div class="view" id="v-login">
+  <button type="button" class="back" data-go="home">⬅ वापस | Back</button>
   <div class="card">
     <h2>डॉक्टर लॉगिन</h2>
     <h3>Doctor Login (Demo)</h3>
     <form id="loginForm" novalidate autocomplete="off">
-      <label for="l-user">यूज़रनेम / Username</label>
-      <input id="l-user" type="text" autocapitalize="none">
-      <label for="l-pass">पासवर्ड / Password</label>
-      <input id="l-pass" type="password">
+      <div class="lbl"><span>पिन | PIN</span></div>
+      <input id="l-pin" type="password" inputmode="numeric" maxlength="8" placeholder="****">
       <div class="err" id="e-login"></div>
       <div class="gap"></div>
       <button type="submit" class="btn">🔓 लॉगिन | Login</button>
     </form>
-    <div class="demo-box">🧪 डेमो लॉगिन | Demo login:<br><b>admin</b> / <b>1234</b></div>
+    <div class="demo">🧪 डेमो पिन | Demo PIN: <b>1234</b></div>
   </div>
-</section>
+</div>
 
-<!-- DOCTOR ADMIN PANEL -->
-<section class="view wide" id="v-admin">
+<!-- ============ DOCTOR PANEL ============ -->
+<div class="view" id="v-admin">
   <div class="card">
-    <div class="row-between">
-      <div>
-        <h2>डॉक्टर पैनल | Doctor Panel</h2>
-        <div class="small" id="a-date"></div>
-      </div>
-      <button class="btn small secondary" id="a-logout">🚪 लॉगआउट<br>Logout</button>
-    </div>
-    <div id="a-stats" class="stats"></div>
-    <div id="a-now" class="now"></div>
-    <div class="btn-grid">
-      <button class="btn" id="a-callnext">📣 अगला मरीज बुलाएँ<br>Call Next Patient</button>
-      <button class="btn good" id="a-complete">✔ पूर्ण करें<br>Mark as Completed</button>
-      <button class="btn warn" id="a-skip">⏭ छोड़ें<br>Skip Patient</button>
-    </div>
+    <h2>डॉक्टर पैनल | Doctor Panel</h2>
+    <div class="stats" id="a-stats"></div>
+    <div class="serving" id="a-now"></div>
+    <div class="gap"></div>
+    <button type="button" class="btn" id="a-next" data-act="next">📣 अगला मरीज बुलाएँ<br>Call Next Patient</button>
+    <div class="gap"></div>
+    <button type="button" class="btn amber" id="a-done" data-act="done">✔ वर्तमान मरीज पूरा करें<br>Mark as Completed</button>
   </div>
-
-  <div class="tabs">
-    <button class="tab active" id="a-tab-active">आज की कतार<br>Active Queue</button>
-    <button class="tab" id="a-tab-history">इतिहास<br>History</button>
-  </div>
+  <h3 style="padding:0 4px">आज के सभी मरीज | All patients today</h3>
   <div id="a-list"></div>
-
   <div class="card">
-    <button class="btn danger" id="a-reset">♻ डेमो डेटा रीसेट | Reset Demo Data</button>
-    <p class="small">इससे सभी डेमो रिकॉर्ड मिटकर नमूना मरीज वापस आ जाएँगे।<br>This erases all demo records and restores the sample patients.</p>
+    <button type="button" class="btn red" data-act="reset">♻ डेमो डेटा रीसेट | Reset Demo Data</button>
+    <p class="small">रीसेट करने पर 10 नमूना मरीज वापस आ जाएँगे, नया नंबर 11 से शुरू होगा।<br>Reset restores 10 sample patients. The next new token will be 11.</p>
+    <button type="button" class="btn sec" data-act="logout">🚪 लॉगआउट | Logout</button>
   </div>
-</section>
+</div>
 
-</main>
+<footer>123 Doctor – Demo / Testing Version<br>सूचनाएँ केवल डेमो हैं, असली पुश नोटिफिकेशन नहीं।<br>Notifications are simulated demos, not real push.</footer>
 
-<footer>
-  <p>ONE TWO THREE DOCTOR – Demo / Testing Version<br>
-  सूचनाएँ केवल डेमो हैं, असली पुश नोटिफिकेशन नहीं। Notifications are simulated demos.</p>
-</footer>
-
-<script src="script.js"></script>
 <script>
-/* Suraksha: agar kisi karan se splash atak jaye to 5 second baad apne aap hat jayega */
-setTimeout(function () {
-  var s = document.getElementById('splash');
-  if (s && s.style.display !== 'none') {
-    s.style.display = 'none';
-    document.getElementById('topbar').classList.remove('hidden');
-    document.getElementById('ribbon').classList.remove('hidden');
-    var h = document.getElementById('v-home');
-    var anyActive = document.querySelector('.view.active');
-    if (h && !anyActive) h.classList.add('active');
+(function () {
+  'use strict';
+
+  /* ---------- अगर कोई error आए तो नीचे लाल डिब्बा दिखेगा ---------- */
+  function showError(msg) {
+    try {
+      var b = document.getElementById('otd-error');
+      if (!b) {
+        b = document.createElement('div');
+        b.id = 'otd-error';
+        b.style.cssText = 'position:fixed;left:0;right:0;bottom:0;z-index:99999;background:#d64545;color:#fff;padding:10px;font-size:13px;word-break:break-word';
+        document.body.appendChild(b);
+      }
+      b.textContent = 'Error: ' + msg;
+    } catch (x) {}
   }
-}, 5000);
-</script>
-</body>
-  </html>
+  window.addEventListener('error', function (e) { showError(e.message + ' (line ' + e.lineno + ')'); });
+
+  /* ---------- सेटिंग ---------- */
+  var KEY = 'd123_data_v1';
+  var MYK = 'd123_my_id';
+  var ADMK = 'd123_admin';
+  var MIN_PER_PATIENT = 10;   // हर मरीज़ का अंदाज़ा: 10 मिनट
+  var NOTIFY_MIN = 30;        // 30 मिनट पहले सूचना
+  var PIN = '1234';
+
+  var view = 'home', lastSig = '', mem = null, memMy = null, memAdm = false, justBooked = false;
+
+  var HELP = {
+    name:   { hi: 'यहाँ मरीज का नाम लिखिए। जिसे डॉक्टर को दिखाना है, उसका नाम।', en: 'Write the name of the patient who will see the doctor.' },
+    mobile: { hi: 'यहाँ अपना मोबाइल नंबर लिखिए। दस अंक का नंबर।', en: 'Write your 10-digit mobile number.' },
+    city:   { hi: 'यहाँ अपने गाँव या शहर का नाम लिखिए।', en: 'Write the name of your village or city.' }
+  };
+  var ST = { waiting: 'प्रतीक्षा<br>Waiting', called: 'बुलाया<br>Called', done: 'पूर्ण<br>Done' };
+
+  /* ---------- छोटे helper ---------- */
+  function $(id) { return document.getElementById(id); }
+  function pad(n) { return n < 10 ? '0' + n : '' + n; }
+  function today() { var d = new Date(); return d.getFullYear() + '-' + pad(d.getMonth() + 1) + '-' + pad(d.getDate()); }
+  function esc(s) { return String(s).replace(/[&<>"']/g, function (c) { return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]; }); }
+  function tidy(s) { return String(s).replace(/\s+/g, ' ').trim(); }
+
+  function getMy() { try { var v = localStorage.getItem(MYK); if (v) return v; } catch (e) {} return memMy; }
+  function setMy(id) { memMy = id; try { localStorage.setItem(MYK, id); } catch (e) {} }
+  function clearMy() { memMy = null; try { localStorage.removeItem(MYK); } catch (e) {} }
+  function isAdm() { try { if (sessionStorage.getItem(ADMK) === '1') return true; } catch (e) {} return memAdm; }
+  function setAdm(v) { memAdm = v; try { if (v) sessionStorage.setItem(ADMK, '1'); else sessionStorage.removeItem(ADMK); } catch (e) {} }
+
+  var toastT = null;
+  function toast(msg) {
+    var t = $('toast'); if (!t) return;
+    t.innerHTML = msg; t.classList.add('show');
+    clearTimeout(toastT);
+    toastT = setTimeout(function () { t.classList.remove('show'); }, 3200);
+  }
+
+  function speak(text) {
+    try {
+      if (!window.speechSynthesis) return;
+      window.speechSynthesis.cancel();
+      var u = new SpeechSynthesisUtterance(text);
+      u.lang = 'hi-IN'; u.rate = 0.9;
+      window.speechSynthesis.speak(u);
+    } catch (e) {}
+  }
+  function beep() {
+    try {
+      var C = window.AudioContext || window.webkitAudioContext; if (!C) return;
+      var c = new C(), o = c.createOscillator(), g = c.createGain();
+      o.connect(g); g.connect(c.destination); o.frequency.value = 880; g.gain.value = 0.12;
+      o.start(); setTimeout(function () { try { o.stop(); c.close(); } catch (x) {} }, 350);
+    } catch (e) {}
+  }
+
+  /* ---------- डेटा (काल्पनिक नमूना मरीज़) ---------- */
+  function sample() {
+    var list = [
+      ['Ramesh Kumar', 'Nanded'], ['Sunita Devi', 'Latur'], ['Amit Sharma', 'Pune'], ['Priya Verma', 'Nashik'],
+      ['Mohan Lal', 'Nagpur'], ['Kavita Singh', 'Jalna'], ['Suresh Patil', 'Parbhani'], ['Anita Joshi', 'Hingoli'],
+      ['Vijay Rathod', 'Beed'], ['Meena Kulkarni', 'Satara']
+    ];
+    var now = Date.now();
+    var pts = list.map(function (r, i) {
+      var st = i < 2 ? 'done' : (i === 2 ? 'called' : 'waiting');
+      return { id: 's' + (i + 1), token: i + 1, name: r[0], city: r[1], mobile: '90000000' + pad(i + 1),
+               status: st, bookedAt: now - (10 - i) * 600000, nNear: false, nCall: false };
+    });
+    return { date: today(), patients: pts };
+  }
+  function save(d) { var s = JSON.stringify(d); mem = s; try { localStorage.setItem(KEY, s); } catch (e) {} }
+  function raw() { var r = null; try { r = localStorage.getItem(KEY); } catch (e) {} return r || mem; }
+  function load() {
+    var d = null;
+    try { d = JSON.parse(raw()); } catch (e) { d = null; }
+    if (!d || !Array.isArray(d.patients) || d.date !== today()) { d = sample(); save(d); }
+    return d;
+  }
+  function find(d, id) { for (var i = 0; i < d.patients.length; i++) if (d.patients[i].id === id) return d.patients[i]; return null; }
+  function isActive(p) { return p.status === 'waiting' || p.status === 'called'; }
+  function ahead(d, p) { return d.patients.filter(function (q) { return q.token < p.token && is
