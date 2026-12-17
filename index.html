@@ -1,0 +1,188 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#3EB489">
+<title>ONE TWO THREE DOCTOR</title>
+<link rel="manifest" href="manifest.json">
+<link rel="icon" href="icon.svg" type="image/svg+xml">
+<link rel="apple-touch-icon" href="icon.svg">
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+
+<div id="notifs" aria-live="polite"></div>
+<div id="toast"></div>
+
+<!-- 1. SPLASH SCREEN -->
+<section id="splash">
+  <div class="splash-inner">
+    <svg class="steth" viewBox="0 0 200 220" aria-hidden="true">
+      <circle class="s-ear" cx="50" cy="18" r="8"/>
+      <circle class="s-ear" cx="150" cy="18" r="8"/>
+      <path class="s-line" pathLength="1" d="M50 26 V62 Q50 108 100 108"/>
+      <path class="s-line" pathLength="1" d="M150 26 V62 Q150 108 100 108"/>
+      <path class="s-line" pathLength="1" d="M100 108 V150 Q100 192 138 192"/>
+      <g class="s-chest">
+        <circle cx="156" cy="192" r="22" class="s-disc"/>
+        <circle cx="156" cy="192" r="9" class="s-inner"/>
+      </g>
+    </svg>
+    <svg class="ecg" viewBox="0 0 300 60" aria-hidden="true">
+      <path pathLength="1" d="M0 30 H85 L100 30 L112 8 L128 52 L142 16 L154 30 H300"/>
+    </svg>
+    <h1 class="splash-title">ONE TWO THREE<br>DOCTOR</h1>
+    <p class="splash-sub">आपका स्वास्थ्य, हमारी प्राथमिकता<br>Your health, our priority</p>
+    <p class="splash-tap">शुरू करने के लिए छुएँ | Tap to start</p>
+  </div>
+</section>
+
+<!-- TOP BAR -->
+<header id="topbar" class="hidden">
+  <button class="brand" data-go="home" aria-label="Home">
+    <img src="icon.svg" alt="" width="38" height="38">
+    <span>ONE TWO THREE DOCTOR</span>
+  </button>
+  <button class="doc-btn" data-go="doctor">👨‍⚕️ डॉक्टर<br>Doctor</button>
+</header>
+<div class="ribbon hidden" id="ribbon">
+  🧪 डेमो / टेस्ट वर्जन – केवल काल्पनिक जानकारी भरें<br>
+  DEMO / TEST VERSION – enter fictional information only
+</div>
+
+<main>
+
+<!-- 2. PATIENT HOMEPAGE -->
+<section class="view" id="v-home">
+  <div class="card hero">
+    <div class="hero-icon">🩺</div>
+    <h2>नमस्ते! स्वागत है</h2>
+    <h3>Welcome to ONE TWO THREE DOCTOR</h3>
+    <p>बिना लाइन में खड़े हुए अपना टोकन लें।<br>Get your token without standing in a queue.</p>
+  </div>
+
+  <button class="btn" data-go="form">📅 अपॉइंटमेंट लें | Book Appointment</button>
+  <div class="gap"></div>
+  <button class="btn secondary" data-go="mytoken">🎫 मेरा टोकन देखें | Check My Token</button>
+
+  <div class="card">
+    <h3>कैसे करें? | How to use</h3>
+    <ol class="steps">
+      <li><span>1</span><div><b>अपॉइंटमेंट लें दबाएँ</b><br>Press "Book Appointment"</div></li>
+      <li><span>2</span><div><b>नाम, शहर, मोबाइल भरें</b><br>Fill name, city and mobile number</div></li>
+      <li><span>3</span><div><b>अपना टोकन नंबर याद रखें</b><br>Remember your token number</div></li>
+      <li><span>4</span><div><b>नोटिफिकेशन आने पर क्लिनिक आएँ</b><br>Come to the clinic when notified</div></li>
+    </ol>
+  </div>
+</section>
+
+<!-- 3. APPOINTMENT FORM -->
+<section class="view" id="v-form">
+  <button class="back" data-go="home">⬅ वापस | Back</button>
+  <div class="card">
+    <h2>अपॉइंटमेंट फॉर्म</h2>
+    <h3>Appointment Form</h3>
+    <form id="bookForm" novalidate autocomplete="off">
+      <label for="f-name">मरीज का नाम / Patient Name</label>
+      <input id="f-name" type="text" maxlength="50" placeholder="जैसे: राम कुमार / Ram Kumar">
+      <div class="err" id="e-name"></div>
+
+      <label for="f-city">शहर / City Name</label>
+      <input id="f-city" type="text" maxlength="50" placeholder="जैसे: नांदेड़ / Nanded">
+      <div class="err" id="e-city"></div>
+
+      <label for="f-mobile">मोबाइल नंबर / Mobile Number</label>
+      <input id="f-mobile" type="tel" inputmode="tel" maxlength="15" placeholder="10 अंक / 10 digits">
+      <div class="err" id="e-mobile"></div>
+
+      <div class="err" id="e-form"></div>
+      <div class="gap"></div>
+      <button type="submit" class="btn">✅ टोकन लें | Get Token</button>
+    </form>
+    <p class="small">🧪 डेमो: असली जानकारी न भरें। Demo: do not enter real patient information.</p>
+  </div>
+</section>
+
+<!-- 4. TOKEN / CONFIRMATION -->
+<section class="view" id="v-ticket">
+  <div id="t-content"></div>
+</section>
+
+<!-- CHECK MY TOKEN -->
+<section class="view" id="v-track">
+  <button class="back" data-go="home">⬅ वापस | Back</button>
+  <div class="card">
+    <h2>मेरा टोकन देखें</h2>
+    <h3>Check My Token</h3>
+    <form id="trackForm" novalidate autocomplete="off">
+      <label for="tr-mobile">मोबाइल नंबर / Mobile Number</label>
+      <input id="tr-mobile" type="tel" inputmode="tel" maxlength="15" placeholder="10 अंक / 10 digits">
+      <div class="err" id="e-track"></div>
+      <div class="gap"></div>
+      <button type="submit" class="btn">🔍 देखें | Check</button>
+    </form>
+    <p class="small">टेस्ट के लिए नमूना नंबर: 9000000003 <br>Sample number for testing: 9000000003</p>
+  </div>
+</section>
+
+<!-- 5. ADMIN LOGIN -->
+<section class="view" id="v-login">
+  <button class="back" data-go="home">⬅ वापस | Back</button>
+  <div class="card">
+    <h2>डॉक्टर लॉगिन</h2>
+    <h3>Doctor Login (Demo)</h3>
+    <form id="loginForm" novalidate autocomplete="off">
+      <label for="l-user">यूज़रनेम / Username</label>
+      <input id="l-user" type="text" autocapitalize="none">
+      <label for="l-pass">पासवर्ड / Password</label>
+      <input id="l-pass" type="password">
+      <div class="err" id="e-login"></div>
+      <div class="gap"></div>
+      <button type="submit" class="btn">🔓 लॉगिन | Login</button>
+    </form>
+    <div class="demo-box">🧪 डेमो लॉगिन | Demo login:<br><b>admin</b> / <b>1234</b></div>
+  </div>
+</section>
+
+<!-- DOCTOR ADMIN PANEL -->
+<section class="view wide" id="v-admin">
+  <div class="card">
+    <div class="row-between">
+      <div>
+        <h2>डॉक्टर पैनल | Doctor Panel</h2>
+        <div class="small" id="a-date"></div>
+      </div>
+      <button class="btn small secondary" id="a-logout">🚪 लॉगआउट<br>Logout</button>
+    </div>
+    <div id="a-stats" class="stats"></div>
+    <div id="a-now" class="now"></div>
+    <div class="btn-grid">
+      <button class="btn" id="a-callnext">📣 अगला मरीज बुलाएँ<br>Call Next Patient</button>
+      <button class="btn good" id="a-complete">✔ पूर्ण करें<br>Mark as Completed</button>
+      <button class="btn warn" id="a-skip">⏭ छोड़ें<br>Skip Patient</button>
+    </div>
+  </div>
+
+  <div class="tabs">
+    <button class="tab active" id="a-tab-active">आज की कतार<br>Active Queue</button>
+    <button class="tab" id="a-tab-history">इतिहास<br>History</button>
+  </div>
+  <div id="a-list"></div>
+
+  <div class="card">
+    <button class="btn danger" id="a-reset">♻ डेमो डेटा रीसेट | Reset Demo Data</button>
+    <p class="small">इससे सभी डेमो रिकॉर्ड मिटकर नमूना मरीज वापस आ जाएँगे।<br>This erases all demo records and restores the sample patients.</p>
+  </div>
+</section>
+
+</main>
+
+<footer>
+  <p>ONE TWO THREE DOCTOR – Demo / Testing Version<br>
+  सूचनाएँ केवल डेमो हैं, असली पुश नोटिफिकेशन नहीं। Notifications are simulated demos.</p>
+</footer>
+
+<script src="script.js"></script>
+</body>
+  </html>
